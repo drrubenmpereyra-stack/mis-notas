@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Calificaciones - Clínica de la Convergencia</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <style>
+        body { background: #050508; color: #fff; font-family: sans-serif; padding: 20px; }
+        .container { max-width: 900px; margin: auto; text-align: center; }
+        input { padding: 12px; width: 70%; border-radius: 5px; border: 1px solid #333; background: #1a1a1a; color: white; margin: 10px 0; font-size: 16px; }
+        button { padding: 12px 25px; cursor: pointer; border: none; border-radius: 5px; margin: 10px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; color: #fff; }
+        th, td { padding: 15px; border: 1px solid #333; text-align: center; }
+        th { background: #1a1a1a; color: #D4AF37; }
+        .seccion-titulo { margin-top: 30px; text-align: left; color: #D4AF37; border-bottom: 1px solid #333; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img src="misnotas.png" alt="Mis Calificaciones" style="max-width: 400px; margin-bottom: 20px;">
+    
+    <div>
+        <p>Ingrese su nombre tal como figura en el sistema:</p>
+        <input type="text" id="input-nombre" placeholder="Ej: Rios Graciela">
+        <br>
+        <button onclick="consultarNotas()" style="background: #D4AF37; color: black;">Ver mis notas</button>
+        <button onclick="window.location.href='https://drrubenmpereyra-stack.github.io/tu-repositorio/index.html'" style="background: #991b1b; color: white;">Volver</button>
+    </div>
+
+    <div id="resultado-area" style="margin-top: 30px;"></div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyD47_2UtWLFI_VRVvvXVAqn4zZzZ4d1ggo",
+        authDomain: "av-clinica-convergencia.firebaseapp.com",
+        databaseURL: "https://av-clinica-convergencia-default-rtdb.firebaseio.com",
+        projectId: "av-clinica-convergencia",
+        storageBucket: "av-clinica-convergencia.firebasestorage.app",
+        messagingSenderId: "939404425675",
+        appId: "1:939404425675:web:8cfae157099efabd741e4e"
+    };
+    
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    async function consultarNotas() {
+        const nombreBusqueda = document.getElementById('input-nombre').value.trim();
+        const area = document.getElementById('resultado-area');
+        
+        if (!nombreBusqueda) { alert("Ingrese un nombre."); return; }
+        area.innerHTML = 'Consultando calificaciones...';
+
+        try {
+            // Consultas paralelas
+            const testSnap = await db.collection("resultados_test").where("nombre", "==", nombreBusqueda).get();
+            const tallerSnap = await db.collection("resultados_talleres").where("alumno", "==", nombreBusqueda).get();
+            
+            let html = `<table><thead><tr><th>Tipo</th><th>Identificador</th><th>Fecha</th><th>Nota</th></tr></thead><tbody>`;
+            let encontrado = false;
+
+            // Procesar Tests
+            testSnap.forEach(doc => {
+                const d = doc.data();
+                encontrado = true;
+                html += `<tr><td>Test</td><td>${d.Test_numero}</td><td>${new Date(d.fecha).toLocaleDateString()}</td><td>${d.nota}</td></tr>`;
+            });
+
+            // Procesar Talleres
+            tallerSnap.forEach(doc => {
+                const d = doc.data();
+                encontrado = true;
+                html += `<tr><td>Taller</td><td>${d.taller_numero}</td><td>${d.fecha.split(',')[0]}</td><td>${d.nota}</td></tr>`;
+            });
+
+            html += `</tbody></table>`;
+            area.innerHTML = encontrado ? html : '<p style="color:red;">No se encontraron registros para ' + nombreBusqueda + '</p>';
+        } catch (e) {
+            area.innerHTML = '<p style="color:red;">Error al conectar.</p>';
+        }
+    }
+</script>
+</body>
+</html>
