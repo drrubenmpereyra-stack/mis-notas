@@ -8,7 +8,7 @@
     <style>
         body { background: #050508; color: #fff; font-family: sans-serif; padding: 20px; }
         .container { max-width: 900px; margin: auto; text-align: center; }
-        input { padding: 12px; width: 70%; border-radius: 5px; border: 1px solid #333; background: #1a1a1a; color: white; margin: 10px 0; font-size: 16px; }
+        input { padding: 12px; width: 70%; border-radius: 5px; border: 1px solid #333; background: #1a1a1a; color: white; margin: 10px 0; font-size: 16px; text-transform: none; }
         button { padding: 12px 25px; cursor: pointer; border: none; border-radius: 5px; margin: 10px; font-weight: bold; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; color: #fff; }
         th, td { padding: 15px; border: 1px solid #333; text-align: center; }
@@ -21,8 +21,8 @@
     <img src="misnotas.png" alt="Mis Calificaciones" style="max-width: 400px; margin-bottom: 20px;">
     
     <div>
-        <p>Ingrese su nombre tal como figura en el sistema:</p>
-        <input type="text" id="input-nombre" placeholder="Ej: Rios Graciela">
+        <p>Ingrese su nombre en formato: <b>APELLIDO Nombre</b></p>
+        <input type="text" id="input-nombre" placeholder="Ej: RIOS Graciela">
         <br>
         <button onclick="consultarNotas()" style="background: #D4AF37; color: black;">Ver mis notas</button>
         <button onclick="window.location.href='index.html'" style="background: #991b1b; color: white;">Volver</button>
@@ -53,12 +53,11 @@
         area.innerHTML = 'Consultando calificaciones...';
 
         try {
-            // Consulta 1: Colección resultados_test usando campo "nombre"
+            // Buscamos exactamente como figura en su base: "APELLIDO Nombre"
             const testSnap = await db.collection("resultados_test")
                                      .where("nombre", "==", nombreBusqueda)
                                      .get();
             
-            // Consulta 2: Colección resultados_talleres usando campo "alumno"
             const tallerSnap = await db.collection("resultados_talleres")
                                        .where("alumno", "==", nombreBusqueda)
                                        .get();
@@ -66,14 +65,12 @@
             let html = `<table><thead><tr><th>Tipo</th><th>Identificador</th><th>Fecha</th><th>Nota</th></tr></thead><tbody>`;
             let encontrado = false;
 
-            // Procesar Tests
             testSnap.forEach(doc => {
                 const d = doc.data();
                 encontrado = true;
                 html += `<tr><td>Test</td><td>${d.Test_numero || '-'}</td><td>${d.fecha || '-'}</td><td>${d.nota || '-'}</td></tr>`;
             });
 
-            // Procesar Talleres
             tallerSnap.forEach(doc => {
                 const d = doc.data();
                 encontrado = true;
@@ -81,7 +78,7 @@
             });
 
             html += `</tbody></table>`;
-            area.innerHTML = encontrado ? html : '<p style="color:red;">No se encontraron registros para ' + nombreBusqueda + '</p>';
+            area.innerHTML = encontrado ? html : '<p style="color:red;">No se encontraron registros para <b>' + nombreBusqueda + '</b>. Asegúrese de usar mayúsculas en el apellido.</p>';
         } catch (e) {
             console.error(e);
             area.innerHTML = '<p style="color:red;">Error al conectar con la base de datos.</p>';
