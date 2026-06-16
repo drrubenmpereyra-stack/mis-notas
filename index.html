@@ -13,7 +13,6 @@
         table { width: 100%; border-collapse: collapse; margin-top: 20px; color: #fff; }
         th, td { padding: 15px; border: 1px solid #333; text-align: center; }
         th { background: #1a1a1a; color: #D4AF37; }
-        .seccion-titulo { margin-top: 30px; text-align: left; color: #D4AF37; border-bottom: 1px solid #333; padding-bottom: 5px; }
     </style>
 </head>
 <body>
@@ -26,7 +25,7 @@
         <input type="text" id="input-nombre" placeholder="Ej: Rios Graciela">
         <br>
         <button onclick="consultarNotas()" style="background: #D4AF37; color: black;">Ver mis notas</button>
-        <button onclick="window.location.href='https://drrubenmpereyra-stack.github.io/tu-repositorio/index.html'" style="background: #991b1b; color: white;">Volver</button>
+        <button onclick="window.location.href='index.html'" style="background: #991b1b; color: white;">Volver</button>
     </div>
 
     <div id="resultado-area" style="margin-top: 30px;"></div>
@@ -50,13 +49,19 @@
         const nombreBusqueda = document.getElementById('input-nombre').value.trim();
         const area = document.getElementById('resultado-area');
         
-        if (!nombreBusqueda) { alert("Ingrese un nombre."); return; }
+        if (!nombreBusqueda) { alert("Por favor, ingrese un nombre."); return; }
         area.innerHTML = 'Consultando calificaciones...';
 
         try {
-            // Consultas paralelas
-            const testSnap = await db.collection("resultados_test").where("nombre", "==", nombreBusqueda).get();
-            const tallerSnap = await db.collection("resultados_talleres").where("alumno", "==", nombreBusqueda).get();
+            // Consulta 1: Colección resultados_test usando campo "nombre"
+            const testSnap = await db.collection("resultados_test")
+                                     .where("nombre", "==", nombreBusqueda)
+                                     .get();
+            
+            // Consulta 2: Colección resultados_talleres usando campo "alumno"
+            const tallerSnap = await db.collection("resultados_talleres")
+                                       .where("alumno", "==", nombreBusqueda)
+                                       .get();
             
             let html = `<table><thead><tr><th>Tipo</th><th>Identificador</th><th>Fecha</th><th>Nota</th></tr></thead><tbody>`;
             let encontrado = false;
@@ -65,20 +70,21 @@
             testSnap.forEach(doc => {
                 const d = doc.data();
                 encontrado = true;
-                html += `<tr><td>Test</td><td>${d.Test_numero}</td><td>${new Date(d.fecha).toLocaleDateString()}</td><td>${d.nota}</td></tr>`;
+                html += `<tr><td>Test</td><td>${d.Test_numero || '-'}</td><td>${d.fecha || '-'}</td><td>${d.nota || '-'}</td></tr>`;
             });
 
             // Procesar Talleres
             tallerSnap.forEach(doc => {
                 const d = doc.data();
                 encontrado = true;
-                html += `<tr><td>Taller</td><td>${d.taller_numero}</td><td>${d.fecha.split(',')[0]}</td><td>${d.nota}</td></tr>`;
+                html += `<tr><td>Taller</td><td>${d.taller_numero || '-'}</td><td>${d.fecha || '-'}</td><td>${d.nota || '-'}</td></tr>`;
             });
 
             html += `</tbody></table>`;
             area.innerHTML = encontrado ? html : '<p style="color:red;">No se encontraron registros para ' + nombreBusqueda + '</p>';
         } catch (e) {
-            area.innerHTML = '<p style="color:red;">Error al conectar.</p>';
+            console.error(e);
+            area.innerHTML = '<p style="color:red;">Error al conectar con la base de datos.</p>';
         }
     }
 </script>
