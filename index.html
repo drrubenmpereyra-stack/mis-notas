@@ -25,7 +25,7 @@
         <input type="text" id="input-nombre" placeholder="Ej: RIOS Graciela">
         <br>
         <button onclick="consultarNotas()" style="background: #D4AF37; color: black;">Ver mis notas</button>
-        <button onclick="window.location.href='index.html'" style="background: #991b1b; color: white;">Volver</button>
+        <button onclick="cerrarVentana()" style="background: #991b1b; color: white;">Volver</button>
     </div>
 
     <div id="resultado-area" style="margin-top: 30px;"></div>
@@ -45,6 +45,15 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
+    // Función para manejar el botón volver de forma segura
+    function cerrarVentana() {
+        window.close();
+        // Si el navegador impide cerrar la pestaña, redirige al Dashboard
+        setTimeout(() => {
+            window.location.href = "https://TU_AULA_VIRTUAL.com"; 
+        }, 500);
+    }
+
     async function consultarNotas() {
         const nombreBusqueda = document.getElementById('input-nombre').value.trim();
         const area = document.getElementById('resultado-area');
@@ -53,7 +62,6 @@
         area.innerHTML = 'Consultando calificaciones...';
 
         try {
-            // Buscamos exactamente como figura en su base: "APELLIDO Nombre"
             const testSnap = await db.collection("resultados_test")
                                      .where("nombre", "==", nombreBusqueda)
                                      .get();
